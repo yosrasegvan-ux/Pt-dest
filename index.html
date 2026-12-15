@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PT Desk" />
+<title>PT Clinical Desk</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #eef3f0;
+    --text: #142019;
+    --muted: #5b6d62;
+    --border: #d7e2db;
+    --primary: #15803d;
+    --danger-bg: #fef2f2;
+    --danger-border: #ef4444;
+    --danger-text: #991b1b;
+    --star: #eab308;
+    --shadow: 0 4px 14px rgba(20, 32, 25, 0.06);
+  }
+  body.dark {
+    --bg: #0e1411;
+    --surface: #16201a;
+    --surface-2: #1e2b23;
+    --text: #edf4ef;
+    --muted: #9eb0a5;
+    --border: #28382e;
+    --primary: #22c55e;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --danger-border: #f87171;
+    --danger-text: #fca5a5;
+    --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 44px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 960px;
+    margin: 0 auto 10px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #16a34a, #065f46);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .brand-title { font-size: 16px; font-weight: 700; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.danger-btn { border-color: rgba(239, 68, 68, 0.4); color: var(--danger-text); background: var(--danger-bg); }
+  .search-wrap { max-width: 960px; margin: 0 auto; position: relative; }
+  .search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); background: var(--surface); }
+  .search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 40;
+    display: none;
+  }
+  .search-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item:hover { background: var(--surface-2); }
+  .path-tag { font-size: 12px; color: var(--muted); }
+  main { max-width: 960px; margin: 16px auto 0; padding: 0 16px; }
+  .section-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .section-title { font-size: 15px; font-weight: 700; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .case-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .case-card:hover { border-color: var(--primary); }
+  .case-name { font-weight: 700; font-size: 14px; }
+  .star-btn { background: transparent; border: none; padding: 2px 4px; font-size: 17px; color: var(--muted); }
+  .star-btn.starred { color: var(--star); }
+  .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .red-flags {
+    background: var(--danger-bg);
+    border: 1.5px solid var(--danger-border);
+    color: var(--danger-text);
+    border-radius: 12px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+  .red-flags-title { font-weight: 800; margin-bottom: 4px; font-size: 14px; }
+  .field-block {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+  }
+  .field-label { font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 3px; }
+  .field-value { white-space: pre-line; font-size: 14px; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .form-group input, .form-group textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .form-group textarea { min-height: 68px; resize: vertical; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-logo">PT</div>
+      <div>
+        <div class="brand-title">PT Clinical Desk</div>
+        <div class="brand-sub">مرجع سريع للعلاج الطبيعي (نصي)</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button id="themeBtn" onclick="toggleDark()">🌙 ليلي</button>
+      <button onclick="exportData()">⬇️ تصدير</button>
+      <button onclick="document.getElementById('importFile').click()">⬆️ استيراد</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </div>
+  <div class="search-wrap">
+    <input id="globalSearch" class="search-input" type="text" placeholder="بحث فوري عن حالة، منطقة، فحص، أو تمرين..." oninput="handleSearch()" onfocus="handleSearch()" />
+    <div id="searchResults" class="search-results"></div>
+  </div>
+</header>
+
+<main>
+  <section class="section-box">
+    <div class="section-head">
+      <h2 class="section-title">⭐ المثبتة (Pinned)</h2>
+      <span class="muted">وصول سريع</span>
+    </div>
+    <div id="pinnedList" class="grid-list"></div>
+  </section>
+
+  <section class="section-box">
+    <div class="section-head">
+      <h2 class="section-title">1. التخصصات</h2>
+      <button class="primary" onclick="openAddModal('specialty')">+ تخصص</button>
+    </div>
+    <div id="specialtiesList" class="chips"></div>
+  </section>
+
+  <section class="section-box">
+    <div class="section-head">
+      <h2 class="section-title">2. المناطق</h2>
+      <button onclick="openAddModal('region')">+ منطقة</button>
+    </div>
+    <div id="regionsList" class="chips"></div>
+  </section>
+
+  <section class="section-box">
+    <div class="section-head">
+      <h2 class="section-title">3. الحالات</h2>
+      <button class="primary" onclick="openCaseEditor()">+ حالة</button>
+    </div>
+    <div id="casesList" class="grid-list"></div>
+  </section>
+
+  <section id="caseDetailSection" class="section-box" style="display:none"></section>
+</main>
+
+<div id="simpleModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="simpleModalTitle" style="margin-top:0"></h3>
+    <div class="form-group">
+      <label id="simpleModalLabel"></label>
+      <input id="simpleModalInput" type="text" />
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeSimpleModal()">إلغاء</button>
+      <button class="primary" onclick="saveSimpleModal()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div id="caseModal" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="caseModalTitle" style="margin-top:0">إضافة / تعديل حالة</h3>
+    <div class="form-group"><label>اسم الحالة</label><input id="cName" type="text" /></div>
+    <div class="form-group"><label>🚨 Red Flags & Contraindications</label><textarea id="cRedFlags"></textarea></div>
+    <div class="form-group"><label>Definition</label><textarea id="cDef"></textarea></div>
+    <div class="form-group"><label>History</label><textarea id="cHistory"></textarea></div>
+    <div class="form-group"><label>Assessment</label><textarea id="cAssess"></textarea></div>
+    <div class="form-group"><label>Special Tests</label><textarea id="cTests"></textarea></div>
+    <div class="form-group"><label>Treatment</label><textarea id="cTreat"></textarea></div>
+    <div class="form-group"><label>Exercises</label><textarea id="cEx"></textarea></div>
+    <div class="form-group"><label>أقسام إضافية (كل سطر: العنوان | النص)</label><textarea id="cCustom"></textarea></div>
+    <div class="modal-actions">
+      <button onclick="closeCaseModal()">إلغاء</button>
+      <button class="primary" onclick="saveCase()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "pt_clinical_desk_text_v1";
+const defaultData = {
+  dark: false,
+  selectedSpecId: "ortho",
+  selectedRegionId: "knee",
+  selectedCaseId: "acl",
+  specialties: [
+    { id: "ortho", name: "Ortho" },
+    { id: "neuro", name: "Neuro" },
+    { id: "peds", name: "Pediatrics" },
+    { id: "sports", name: "Sports" }
+  ],
+  regions: [
+    { id: "knee", specId: "ortho", name: "Knee" },
+    { id: "shoulder", specId: "ortho", name: "Shoulder" },
+    { id: "lumbar", specId: "ortho", name: "Lumbar Spine" },
+    { id: "stroke", specId: "neuro", name: "Stroke / CVA" }
+  ],
+  cases: [
+    {
+      id: "acl",
+      regionId: "knee",
+      name: "ACL Tear",
+      pinned: true,
+      redFlags: "Locked knee, acute large effusion, DVT or vascular signs.",
+      definition: "Sprain or tear of the anterior cruciate ligament.",
+      history: "Pivoting or deceleration injury, often with a pop and swelling.",
+      assessment: "ROM, effusion, quad strength, gait.",
+      specialTests: "Lachman, Anterior Drawer, Pivot Shift.",
+      treatment: "Control swelling/pain, restore ROM, progressive strengthening.",
+      exercises: "Quad sets, heel slides, SLR, terminal knee extensions.",
+      customSections: []
+    }
+  ]
+};
+
+let state = loadState();
+let modalType = null;
+let editingCaseId = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? { ...defaultData, ...JSON.parse(raw) } : structuredClone(defaultData);
+  } catch {
+    return structuredClone(defaultData);
+  }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function toggleDark() {
+  state.dark = !state.dark;
+  saveState();
+  applyTheme();
+}
+
+function applyTheme() {
+  document.body.classList.toggle("dark", !!state.dark);
+  document.getElementById("themeBtn").textContent = state.dark ? "☀️ نهاري" : "🌙 ليلي";
+}
+
+function getCasePath(c) {
+  const reg = state.regions.find(r => r.id === c.regionId);
+  const spec = reg ? state.specialties.find(s => s.id === reg.specId) : null;
+  return `${spec ? spec.name : ""} > ${reg ? reg.name : ""}`;
+}
+
+function renderAll() {
+  applyTheme();
+  renderPinned();
+  renderSpecialties();
+  renderRegions();
+  renderCases();
+  renderCaseDetail();
+}
+
+function renderPinned() {
+  const pinned = state.cases.filter(c => c.pinned);
+  const el = document.getElementById("pinnedList");
+  if (!pinned.length) {
+    el.innerHTML = `<div class="muted">لا توجد حالات مثبتة. اضغطي ★ لتثبيت أي حالة.</div>`;
+    return;
+  }
+  el.innerHTML = pinned.map(c => `
+    <div class="case-card" onclick="selectCase('${c.id}')">
+      <div><div class="case-name">${esc(c.name)}</div><div class="path-tag">${esc(getCasePath(c))}</div></div>
+      <button class="star-btn starred" onclick="event.stopPropagation(); togglePin('${c.id}')">★</button>
+    </div>
+  `).join("");
+}
+
+function renderSpecialties() {
+  document.getElementById("specialtiesList").innerHTML = state.specialties.map(s => `
+    <button class="chip ${s.id === state.selectedSpecId ? "active" : ""}" onclick="selectSpecialty('${s.id}')">${esc(s.name)}</button>
+  `).join("");
+}
+
+function selectSpecialty(id) {
+  state.selectedSpecId = id;
+  const regs = state.regions.filter(r => r.specId === id);
+  state.selectedRegionId = regs.length ? regs[0].id : null;
+  saveState();
+  renderSpecialties();
+  renderRegions();
+  renderCases();
+}
+
+function renderRegions() {
+  const el = document.getElementById("regionsList");
+  const regs = state.regions.filter(r => r.specId === state.selectedSpecId);
+  if (!regs.length) {
+    el.innerHTML = `<div class="muted">لا توجد مناطق في هذا التخصص.</div>`;
+    return;
+  }
+  if (!regs.some(r => r.id === state.selectedRegionId)) state.selectedRegionId = regs[0].id;
+  el.innerHTML = regs.map(r => `
+    <button class="chip ${r.id === state.selectedRegionId ? "active" : ""}" onclick="selectRegion('${r.id}')">${esc(r.name)}</button>
+  `).join("");
+}
+
+function selectRegion(id) {
+  state.selectedRegionId = id;
+  saveState();
+  renderRegions();
+  renderCases();
+}
+
+function renderCases() {
+  const el = document.getElementById("casesList");
+  const list = state.cases.filter(c => c.regionId === state.selectedRegionId);
+  if (!list.length) {
+    el.innerHTML = `<div class="muted">لا توجد حالات هنا. اضغطي (+ حالة).</div>`;
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <div class="case-card" onclick="selectCase('${c.id}')">
+      <div><div class="case-name">${esc(c.name)}</div><div class="path-tag">${esc(getCasePath(c))}</div></div>
+      <button class="star-btn ${c.pinned ? "starred" : ""}" onclick="event.stopPropagation(); togglePin('${c.id}')">★</button>
+    </div>
+  `).join("");
+}
+
+function togglePin(id) {
+  const c = state.cases.find(x => x.id === id);
+  if (c) { c.pinned = !c.pinned; saveState(); renderPinned(); renderCases(); renderCaseDetail(); }
+}
+
+function selectCase(id) {
+  const c = state.cases.find(x => x.id === id);
+  if (!c) return;
+  const reg = state.regions.find(r => r.id === c.regionId);
+  if (reg) { state.selectedSpecId = reg.specId; state.selectedRegionId = reg.id; }
+  state.selectedCaseId = id;
+  saveState();
+  renderSpecialties();
+  renderRegions();
+  renderCases();
+  renderCaseDetail();
+  document.getElementById("caseDetailSection").scrollIntoView({ behavior: "smooth" });
+}
+
+function renderCaseDetail() {
+  const sec = document.getElementById("caseDetailSection");
+  const c = state.cases.find(x => x.id === state.selectedCaseId);
+  if (!c) { sec.style.display = "none"; return; }
+  sec.style.display = "block";
+  const fields = [
+    ["Definition", c.definition],
+    ["History", c.history],
+    ["Assessment", c.assessment],
+    ["Special Tests", c.specialTests],
+    ["Treatment", c.treatment],
+    ["Exercises", c.exercises]
+  ];
+  const customHtml = (c.customSections || []).map(cs => `
+    <div class="field-block"><div class="field-label">${esc(cs.title)}</div><div class="field-value">${esc(cs.content)}</div></div>
+  `).join("");
+  sec.innerHTML = `
+    <div class="breadcrumb">${esc(getCasePath(c))}</div>
+    <div class="section-head">
+      <h2 class="section-title" style="font-size:18px">${esc(c.name)}</h2>
+      <div class="toolbar">
+        <button class="star-btn ${c.pinned ? "starred" : ""}" onclick="togglePin('${c.id}')">★</button>
+        <button onclick="openCaseEditor('${c.id}')">✏️</button>
+        <button class="danger-btn" onclick="deleteCase('${c.id}')">🗑️</button>
+      </div>
+    </div>
+    ${c.redFlags ? `<div class="red-flags"><div class="red-flags-title">🚨 Red Flags</div><div class="field-value">${esc(c.redFlags)}</div></div>` : ""}
+    ${fields.map(([l, v]) => v ? `<div class="field-block"><div class="field-label">${esc(l)}</div><div class="field-value">${esc(v)}</div></div>` : "").join("")}
+    ${customHtml}
+  `;
+}
+
+function handleSearch() {
+  const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+  const box = document.getElementById("searchResults");
+  if (!q) { box.style.display = "none"; return; }
+  const matches = state.cases.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    getCasePath(c).toLowerCase().includes(q) ||
+    (c.specialTests || "").toLowerCase().includes(q) ||
+    (c.exercises || "").toLowerCase().includes(q)
+  );
+  box.innerHTML = matches.length
+    ? matches.map(c => `<div class="search-item" onclick="selectCase('${c.id}'); document.getElementById('searchResults').style.display='none';"><strong>${esc(c.name)}</strong><span class="path-tag">${esc(getCasePath(c))}</span></div>`).join("")
+    : `<div class="search-item"><span class="muted">لا توجد نتائج</span></div>`;
+  box.style.display = "block";
+}
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".search-wrap")) document.getElementById("searchResults").style.display = "none";
+});
+
+function openAddModal(type) {
+  if (type === "region" && !state.selectedSpecId) return alert("اختاري تخصصاً أولاً.");
+  modalType = type;
+  document.getElementById("simpleModalTitle").textContent = type === "specialty" ? "إضافة تخصص" : "إضافة منطقة";
+  document.getElementById("simpleModalLabel").textContent = "الاسم";
+  document.getElementById("simpleModalInput").value = "";
+  document.getElementById("simpleModal").classList.add("open");
+  document.getElementById("simpleModalInput").focus();
+}
+
+function closeSimpleModal() { document.getElementById("simpleModal").classList.remove("open"); modalType = null; }
+
+function saveSimpleModal() {
+  const val = document.getElementById("simpleModalInput").value.trim();
+  if (!val) return;
+  const id = val.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
+  if (modalType === "specialty") { state.specialties.push({ id, name: val }); state.selectedSpecId = id; state.selectedRegionId = null; }
+  else { state.regions.push({ id, specId: state.selectedSpecId, name: val }); state.selectedRegionId = id; }
+  saveState(); closeSimpleModal(); renderSpecialties(); renderRegions(); renderCases();
+}
+
+function openCaseEditor(id = null) {
+  if (!state.selectedRegionId && !id) return alert("اختاري منطقة أولاً.");
+  editingCaseId = id;
+  const c = id ? state.cases.find(x => x.id === id) : null;
+  document.getElementById("caseModalTitle").textContent = c ? "تعديل حالة" : "حالة جديدة";
+  document.getElementById("cName").value = c ? c.name : "";
+  document.getElementById("cRedFlags").value = c ? (c.redFlags || "") : "";
+  document.getElementById("cDef").value = c ? (c.definition || "") : "";
+  document.getElementById("cHistory").value = c ? (c.history || "") : "";
+  document.getElementById("cAssess").value = c ? (c.assessment || "") : "";
+  document.getElementById("cTests").value = c ? (c.specialTests || "") : "";
+  document.getElementById("cTreat").value = c ? (c.treatment || "") : "";
+  document.getElementById("cEx").value = c ? (c.exercises || "") : "";
+  document.getElementById("cCustom").value = c && c.customSections ? c.customSections.map(s => `${s.title} | ${s.content}`).join("\n") : "";
+  document.getElementById("caseModal").classList.add("open");
+}
+
+function closeCaseModal() { document.getElementById("caseModal").classList.remove("open"); editingCaseId = null; }
+
+function saveCase() {
+  const name = document.getElementById("cName").value.trim();
+  if (!name) return alert("اكتبي اسم الحالة.");
+  const customSections = document.getElementById("cCustom").value.split("\n").map(l => l.trim()).filter(Boolean).map(line => {
+    const parts = line.split("|");
+    return { title: (parts[0] || "Section").trim(), content: parts.slice(1).join("|").trim() };
+  });
+  const payload = {
+    name,
+    redFlags: document.getElementById("cRedFlags").value.trim(),
+    definition: document.getElementById("cDef").value.trim(),
+    history: document.getElementById("cHistory").value.trim(),
+    assessment: document.getElementById("cAssess").value.trim(),
+    specialTests: document.getElementById("cTests").value.trim(),
+    treatment: document.getElementById("cTreat").value.trim(),
+    exercises: document.getElementById("cEx").value.trim(),
+    customSections
+  };
+  if (editingCaseId) {
+    const idx = state.cases.findIndex(x => x.id === editingCaseId);
+    if (idx > -1) { state.cases[idx] = { ...state.cases[idx], ...payload }; state.selectedCaseId = editingCaseId; }
+  } else {
+    const newId = "case-" + Date.now();
+    state.cases.push({ id: newId, regionId: state.selectedRegionId, pinned: false, ...payload });
+    state.selectedCaseId = newId;
+  }
+  saveState(); closeCaseModal(); renderPinned(); renderCases(); renderCaseDetail();
+}
+
+function deleteCase(id) {
+  if (!confirm("حذف هذه الحالة؟")) return;
+  state.cases = state.cases.filter(c => c.id !== id);
+  if (state.selectedCaseId === id) state.selectedCaseId = state.cases.length ? state.cases[0].id : null;
+  saveState(); renderPinned(); renderCases(); renderCaseDetail();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "pt-desk-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      state = { ...defaultData, ...JSON.parse(e.target.result) };
+      saveState(); renderAll(); alert("تم الاستيراد بنجاح.");
+    } catch { alert("ملف غير صالح."); }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function esc(s) {
+  return String(s || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+renderAll();
+</script>
+</body>
+</html>
